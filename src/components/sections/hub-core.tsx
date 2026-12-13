@@ -1,11 +1,11 @@
 "use client";
 
-import { PerspectiveCamera, RoundedBox, View } from "@react-three/drei";
+import { PerspectiveCamera, View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { pointer, useTier } from "@/components/three/quality";
-import { BrandTile, darkLogoFilter, loadIconTexture, SCENE, Studio, useRadial } from "@/components/three/studio";
+import { AppTile, BrandTile, SCENE, Studio, useAppIcons, useRadial } from "@/components/three/studio";
 
 export type HubTile = { slug: string; x: number; y: number };
 type Props = {
@@ -57,20 +57,11 @@ function Hub({ tiles, active, hovered, dark, reduced, onReady }: Props) {
     [tubes, litTube],
   );
 
-  const [icons, setIcons] = useState<THREE.Texture[] | null>(null);
+  const slugs = useMemo(() => tiles.map((t) => t.slug), [tiles]);
+  const icons = useAppIcons(slugs, dark);
   useEffect(() => {
-    let cancelled = false;
-    void Promise.all(
-      tiles.map((t) => loadIconTexture(`/apps/${t.slug}.svg`, dark ? darkLogoFilter(t.slug) : undefined)),
-    ).then((list) => {
-      if (cancelled) return;
-      setIcons(list);
-      onReady?.();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [tiles, dark, onReady]);
+    if (icons) onReady?.();
+  }, [icons, onReady]);
 
   const glow = useRadial(`rgba(${dark ? SCENE.dark.glow : SCENE.light.glow},0.9)`, "rgba(0,0,0,0)");
   const shadow = useRadial(dark ? "rgba(0,0,0,0.7)" : "rgba(16,22,47,0.28)", "rgba(0,0,0,0)");
@@ -144,7 +135,6 @@ function Hub({ tiles, active, hovered, dark, reduced, onReady }: Props) {
     }
   });
 
-  const tileColor = dark ? "#151a28" : "#ffffff";
   return (
     <>
       <PerspectiveCamera makeDefault fov={FOV} position={[0, 0, DISTANCE]} />
@@ -214,23 +204,15 @@ function Hub({ tiles, active, hovered, dark, reduced, onReady }: Props) {
                   blending={THREE.AdditiveBlending}
                 />
               </sprite>
-              <RoundedBox args={[TILE, TILE, 0.26]} radius={0.22} smoothness={5}>
-                <meshPhysicalMaterial
-                  ref={(node) => {
-                    bodies.current[i] = node;
-                  }}
-                  color={tileColor}
-                  roughness={0.3}
-                  metalness={dark ? 0.3 : 0.05}
-                  clearcoat={1}
-                  clearcoatRoughness={0.15}
-                  envMapIntensity={dark ? 1.2 : 0.6}
-                />
-              </RoundedBox>
-              <mesh position={[0, 0, 0.132]}>
-                <planeGeometry args={[TILE * 0.92, TILE * 0.92]} />
-                <meshBasicMaterial map={icons[i]} transparent toneMapped={false} />
-              </mesh>
+              <AppTile
+                icon={icons[i]!}
+                dark={dark}
+                size={TILE}
+                shadow={shadow}
+                bodyRef={(node) => {
+                  bodies.current[i] = node;
+                }}
+              />
             </group>
           ))
         : null}

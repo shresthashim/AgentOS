@@ -6,20 +6,20 @@ import { BrandMark } from "@/components/brand";
 import { APP_URL } from "@/lib/site";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
 import { useMediaQuery, useWebGL } from "@/lib/webgl";
-import type { CtaTile } from "./cta-scene";
 
 const CtaScene = dynamic(() => import("./cta-scene"), { ssr: false });
 
-/** App tiles around the panel's edges, wired to AgentOS behind the headline. z is depth in 3D. */
-const TILES: CtaTile[] = [
-  { slug: "gmail", x: 9, y: 24, z: 0.6 },
-  { slug: "googlesheets", x: 6, y: 68, z: -1.2 },
-  { slug: "slack", x: 22, y: 88, z: 1.2 },
-  { slug: "notion", x: 91, y: 22, z: -0.6 },
-  { slug: "googlecalendar", x: 94, y: 64, z: 0.9 },
-  { slug: "github", x: 79, y: 88, z: -1.6 },
-  { slug: "todoist", x: 80, y: 8, z: 0.2 },
+/** App tiles around the panel's edges, wired to AgentOS behind the headline (the flat version). */
+const TILES = [
+  { slug: "gmail", x: 9, y: 24 },
+  { slug: "googlesheets", x: 6, y: 68 },
+  { slug: "slack", x: 22, y: 88 },
+  { slug: "notion", x: 91, y: 22 },
+  { slug: "googlecalendar", x: 94, y: 64 },
+  { slug: "github", x: 79, y: 88 },
+  { slug: "todoist", x: 80, y: 8 },
 ];
+const SLUGS = TILES.map((t) => t.slug);
 
 /** The same picture flat, without WebGL. */
 function FlatTiles() {
@@ -66,29 +66,28 @@ export function Cta() {
   return (
     <section aria-labelledby="cta-title" className="py-20 sm:py-28">
       <div className="wrap">
-        <div className="lit-edge relative overflow-hidden rounded-[2.25rem] border border-line px-6 py-20 text-center sm:px-12 sm:py-28">
-          {wide && webgl ? null : (
+        <div className="lit-edge relative overflow-hidden rounded-[2.25rem] border border-line px-5 py-28 text-center sm:px-12 sm:py-32">
+          {webgl ? null : (
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-[radial-gradient(var(--dots)_1.3px,transparent_1.3px)] [background-size:24px_24px] [mask-image:radial-gradient(75%_85%_at_50%_50%,black,transparent)]"
             />
           )}
-          {wide ? (
-            webgl ? (
-              <CtaScene
-                className="pointer-events-none absolute inset-0"
-                tiles={TILES}
-                dark={resolvedTheme === "dark"}
-                reduced={reduced}
-              />
-            ) : webgl === false ? (
-              <div className="absolute inset-0">
-                <FlatTiles />
-              </div>
-            ) : null
+          {webgl ? (
+            <CtaScene
+              className="pointer-events-none absolute inset-0"
+              slugs={SLUGS}
+              dark={resolvedTheme === "dark"}
+              reduced={reduced}
+            />
+          ) : webgl === false && wide ? (
+            <div className="absolute inset-0">
+              <FlatTiles />
+            </div>
           ) : null}
 
-          <div className="glass relative mx-auto max-w-[40rem] rounded-[2rem] px-2 py-6 sm:px-6">
+          {/* Frosted glass: the orbit and the AgentOS core show through it, softened. */}
+          <div className="glass relative mx-auto max-w-[40rem] rounded-[2rem] border border-line/60 px-2 py-6 sm:dark:bg-[color-mix(in_srgb,var(--canvas)_52%,transparent)] sm:px-6">
             <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-cobalt text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_20px_50px_-15px_rgb(74_103_226/0.8)]">
               <BrandMark size={30} />
             </span>

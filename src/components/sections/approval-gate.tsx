@@ -2,10 +2,10 @@
 
 import { PerspectiveCamera, RoundedBox, View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { pointer, useTier } from "@/components/three/quality";
-import { loadIconTexture, SCENE, Studio, useDotTexture, useRadial } from "@/components/three/studio";
+import { AppTile, SCENE, Studio, useAppIcons, useDotTexture, useRadial } from "@/components/three/studio";
 
 /*
  * Outgoing actions queue up at an approval gate. Each one waits there (amber)
@@ -34,16 +34,7 @@ const declined = (j: number) => ((j % 5) + 5) % 5 === 3;
 
 function Gate({ dark, reduced }: Props) {
   const tier = useTier();
-  const [icons, setIcons] = useState<THREE.Texture[] | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void Promise.all(APPS.map((slug) => loadIconTexture(`/apps/${slug}.svg`))).then((list) => {
-      if (!cancelled) setIcons(list);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const icons = useAppIcons(APPS, dark);
 
   const dots = useDotTexture(dark ? [74, 84, 120, 0.6] : [140, 150, 185, 0.55], 1.6);
   const glow = useRadial("rgba(255,255,255,1)", "rgba(255,255,255,0)");
@@ -213,29 +204,18 @@ function Gate({ dark, reduced }: Props) {
               <meshBasicMaterial map={shadow} transparent depthWrite={false} />
             </mesh>
             <group rotation-y={-YAW}>
-              <RoundedBox args={[1.05, 1.05, 0.26]} radius={0.2} smoothness={4}>
-                <meshPhysicalMaterial
-                  ref={(node) => {
-                    bodies.current[slot] = node;
-                  }}
-                  color={dark ? "#e7ebf6" : "#ffffff"}
-                  roughness={0.3}
-                  clearcoat={1}
-                  clearcoatRoughness={0.15}
-                  transparent
-                />
-              </RoundedBox>
-              <mesh position={[0, 0, 0.132]}>
-                <planeGeometry args={[1, 1]} />
-                <meshBasicMaterial
-                  ref={(node) => {
-                    faces.current[slot] = node;
-                  }}
-                  map={icons[slot % icons.length]}
-                  transparent
-                  toneMapped={false}
-                />
-              </mesh>
+              <AppTile
+                icon={icons[slot % icons.length]!}
+                dark={dark}
+                size={1.05}
+                transparent
+                bodyRef={(node) => {
+                  bodies.current[slot] = node;
+                }}
+                faceRef={(node) => {
+                  faces.current[slot] = node;
+                }}
+              />
             </group>
           </group>
         )) : null}

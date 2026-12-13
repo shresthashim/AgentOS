@@ -50,7 +50,8 @@ function Tile({ icon: Icon, title, text, className, open, children }: {
 /** What makes it safe to leave running, each with a small piece of the product. */
 export function Trust() {
   const grid = useRef<HTMLDivElement>(null);
-  const seen = useInView(grid, { once: true, amount: 0.25 });
+  // On phones the grid is several screens tall, so wait for its top, not a share of it.
+  const seen = useInView(grid, { once: true, margin: "0px 0px -20% 0px" });
   const reduced = useReducedMotionSafe();
   const webgl = useWebGL();
   const { resolvedTheme } = useTheme();
@@ -78,7 +79,7 @@ export function Trust() {
             className="md:col-span-2 lg:col-span-6"
             open={Boolean(webgl)}
           >
-            <div className="grid w-full items-center gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <div className="grid w-full grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
             <ul className="w-full max-w-sm space-y-2.5">
               {[
                 { text: "Email to maria@harbourcafe…", state: "done" },

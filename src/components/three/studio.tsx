@@ -1,7 +1,7 @@
 "use client";
 
 import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { Tier } from "./quality";
 
@@ -162,6 +162,84 @@ export function BrandTile({ size = 2, dark }: { size?: number; dark: boolean }) 
       <mesh position={at(17.6, 7, parts.z)}>
         <torusGeometry args={[2.6 * UNIT, parts.radius, 12, 40]} />
         {mark}
+      </mesh>
+    </group>
+  );
+}
+
+/** Icons (any image URL, with an optional canvas filter) as textures. Null while loading. */
+export function useIconTextures(sources: readonly { src: string; filter?: string }[]): THREE.Texture[] | null {
+  const key = JSON.stringify(sources);
+  const [state, setState] = useState<{ key: string; list: THREE.Texture[] } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const list = JSON.parse(key) as { src: string; filter?: string }[];
+    void Promise.all(list.map((s) => loadIconTexture(s.src, s.filter))).then((textures) => {
+      if (!cancelled) setState({ key, list: textures });
+      else textures.forEach((t) => t.dispose());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  // Keep showing the previous set while a theme switch redraws the icons.
+  return state?.key === key ? state.list : null;
+}
+
+/** App logos as textures, filtered for dark tiles where they need it. Null while loading. */
+export function useAppIcons(slugs: readonly string[], dark: boolean): THREE.Texture[] | null {
+  const sources = useMemo(
+    () => slugs.map((slug) => ({ src: `/apps/${slug}.svg`, filter: dark ? darkLogoFilter(slug) : undefined })),
+    [slugs, dark],
+  );
+  return useIconTextures(sources);
+}
+
+/**
+ * The one app tile used across every scene: dark glass with a clear coat in the
+ * dark theme, white porcelain in the light one, the logo on its face and, if
+ * given a shadow texture, a soft contact shadow under it.
+ */
+export function AppTile({
+  icon,
+  dark,
+  size = 1,
+  transparent = false,
+  shadow,
+  bodyRef,
+  faceRef,
+}: {
+  icon: THREE.Texture;
+  dark: boolean;
+  size?: number;
+  transparent?: boolean;
+  shadow?: THREE.Texture;
+  bodyRef?: (material: THREE.MeshPhysicalMaterial | null) => void;
+  faceRef?: (material: THREE.MeshBasicMaterial | null) => void;
+}) {
+  const depth = 0.26 * size;
+  return (
+    <group>
+      {shadow ? (
+        <sprite position={[0.14 * size, -0.2 * size, -0.45 * size]} scale={[1.9 * size, 1.9 * size, 1]}>
+          <spriteMaterial map={shadow} transparent depthWrite={false} opacity={dark ? 0.9 : 0.55} />
+        </sprite>
+      ) : null}
+      <RoundedBox args={[size, size, depth]} radius={0.22 * size} smoothness={5}>
+        <meshPhysicalMaterial
+          ref={bodyRef}
+          color={dark ? "#151a28" : "#ffffff"}
+          roughness={0.3}
+          metalness={dark ? 0.3 : 0.05}
+          clearcoat={1}
+          clearcoatRoughness={0.15}
+          envMapIntensity={dark ? 1.2 : 0.6}
+          transparent={transparent}
+        />
+      </RoundedBox>
+      <mesh position={[0, 0, depth / 2 + 0.003]}>
+        <planeGeometry args={[size * 0.92, size * 0.92]} />
+        <meshBasicMaterial ref={faceRef} map={icon} transparent toneMapped={false} />
       </mesh>
     </group>
   );

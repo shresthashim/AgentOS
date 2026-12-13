@@ -96,7 +96,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="relative mt-6 sm:mt-2">
+      <div className="relative mt-2 sm:-mt-10 lg:-mt-20">
         <div
           ref={stage}
           aria-hidden="true"

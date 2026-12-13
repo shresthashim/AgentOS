@@ -2,10 +2,15 @@
 
 import { CalendarClock, Check, FileSpreadsheet, Inbox, MousePointerClick, Plus } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StepIconView } from "@/components/step-icon";
 import { APP_URL } from "@/lib/site";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
+import { useMediaQuery, useWebGL } from "@/lib/webgl";
+
+const HowScene = dynamic(() => import("./how-scene"), { ssr: false });
 
 function Trigger() {
   const options = [
@@ -159,10 +164,68 @@ function BuilderWindow({ children, label }: { children: ReactNode; label: string
   );
 }
 
+/** One line under the 3D builder saying what it shows; the full step stays in the DOM for screen readers. */
+function Caption({ active, approved }: { active: number; approved: boolean }) {
+  if (active === 2) {
+    return (
+      <span className={`flex items-center gap-2 ${approved ? "text-done-ink" : "text-wait-ink"}`}>
+        <span aria-hidden="true" className={`size-2 rounded-full ${approved ? "bg-done" : "bg-wait"}`} />
+        {approved ? "Approved by you. Email sent" : "Waiting for your approval"}
+      </span>
+    );
+  }
+  return (
+    <span className="flex items-center gap-2">
+      <Check size={15} className="text-cobalt-ink" aria-hidden="true" />
+      {active === 0 ? "On a schedule: every Monday at 9:00" : "Read the sheet, write the summary, email the report"}
+    </span>
+  );
+}
+
+/**
+ * The builder as a scene on the shared canvas. The window's body is clear so the
+ * canvas shows through it; a wide shadow in the section's own colour paints the
+ * rest of the section around the window, so the band keeps its tone.
+ */
+function BuilderStage({ active, approved, dark, reduced }: { active: number; approved: boolean; dark: boolean; reduced: boolean }) {
+  return (
+    <div className="sticky top-[max(6rem,calc(50vh-17rem))]">
+      <div className="rounded-[1.75rem] shadow-[0_0_0_400vh_var(--surface)]">
+        <div className="lit-edge relative overflow-hidden rounded-[1.75rem] border border-line">
+          <div className="relative z-[1] flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5">
+            <p className="text-sm font-semibold">Weekly sales report</p>
+            <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted">Step {active + 1} of 3</span>
+          </div>
+          <div className="relative h-[30rem]">
+            <HowScene className="pointer-events-none absolute inset-0" active={active} approved={approved} dark={dark} reduced={reduced} />
+            <p className="glass absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-medium">
+              <Caption active={active} approved={approved} />
+            </p>
+            <div className="sr-only">{STEPS[active]!.visual()}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Three steps; on wide screens the builder stays in view and changes as you read. */
 export function HowItWorks() {
-  const [active, setActive] = useState(0);
+  const [view, setView] = useState({ step: 0, visit: 0 });
+  const active = view.step;
   const reduced = useReducedMotionSafe();
+  const webgl = useWebGL();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const { resolvedTheme } = useTheme();
+  const three = Boolean(webgl && wide);
+  // The run on the last step waits for approval, then is approved, each time you arrive.
+  const [approvedVisit, setApprovedVisit] = useState(-1);
+  const approved = active === 2 && approvedVisit === view.visit;
+  useEffect(() => {
+    if (view.step !== 2) return;
+    const id = window.setTimeout(() => setApprovedVisit(view.visit), 1400);
+    return () => window.clearTimeout(id);
+  }, [view]);
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
   const section = useRef<HTMLElement>(null);
   // The window turns slowly as the section scrolls past, so it always reads as an object in space.
@@ -174,7 +237,9 @@ export function HowItWorks() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index));
+          if (!entry.isIntersecting) continue;
+          const step = Number((entry.target as HTMLElement).dataset.index);
+          setView((v) => (v.step === step ? v : { step, visit: v.visit + 1 }));
         }
       },
       { rootMargin: "-45% 0px -45% 0px" },
@@ -184,9 +249,15 @@ export function HowItWorks() {
   }, []);
 
   return (
-    <section ref={section} id="how" aria-labelledby="how-title" className="border-t border-line bg-surface py-24 sm:py-28">
+    <section
+      ref={section}
+      id="how"
+      aria-labelledby="how-title"
+      className={`relative isolate border-t border-line py-24 sm:py-28 ${three ? "overflow-clip" : "bg-surface"}`}
+    >
+      {three ? <span aria-hidden="true" className="absolute inset-x-0 top-0 z-[1] h-px bg-line" /> : null}
       <div className="wrap">
-        <div className="reveal-3d max-w-[40rem]">
+        <div className="reveal-3d relative z-[1] max-w-[40rem]">
           <h2 id="how-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             From idea to running workflow in three steps
           </h2>
@@ -197,7 +268,7 @@ export function HowItWorks() {
         </div>
 
         <div className="mt-12 grid gap-12 lg:mt-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
-          <ol>
+          <ol className="relative z-[1]">
             {STEPS.map((step, i) => (
               <li key={step.title}>
                 <div
@@ -229,6 +300,9 @@ export function HowItWorks() {
             ))}
           </ol>
           <div className="hidden lg:block">
+            {three ? (
+              <BuilderStage active={active} approved={approved} dark={resolvedTheme === "dark"} reduced={reduced} />
+            ) : (
             <div className="sticky top-[max(6rem,calc(50vh-17rem))] [perspective:1600px]">
               <motion.div style={{ rotateY: yaw, rotateX: pitch }} className="[transform-style:preserve-3d]">
                 {/* Each step swings in like the next card in a deck. */}
@@ -251,6 +325,7 @@ export function HowItWorks() {
                 </AnimatePresence>
               </motion.div>
             </div>
+            )}
           </div>
         </div>
       </div>
