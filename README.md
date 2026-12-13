@@ -119,4 +119,4 @@ npm run start -- --port 3400
 | [`src/lib/site.ts`](src/lib/site.ts) | Workspace URL, integration details, and example workflows |
 | [`public/`](public) | Integration icons and product tour images |
 
-The homepage is statically prerendered. The 3D preview loads in the browser and has a static fallback for devices without WebGL. Workflow tabs support arrow-key navigation, and the site respects system light, dark, and reduced-motion preferences.
+The homepage is statically prerendered. All 3D scenes (hero workflow, integrations hub, closing panel) draw into one shared canvas behind the page and fall back to flat versions on devices without WebGL. Workflow tabs support arrow-key navigation. The site opens in dark mode with a light-mode toggle, and respects reduced-motion preferences.

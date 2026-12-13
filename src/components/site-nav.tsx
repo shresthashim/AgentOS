@@ -40,7 +40,7 @@ export function SiteNav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-200 ${
-        scrolled || open ? "border-b border-line bg-canvas/90 backdrop-blur-md" : "border-b border-transparent bg-canvas"
+        scrolled || open ? "glass border-b border-line" : "border-b border-transparent bg-transparent"
       }`}
     >
       <nav aria-label="Main" className="wrap flex h-16 items-center justify-between gap-6">

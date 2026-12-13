@@ -67,7 +67,7 @@ export function BeforeAfter() {
   return (
     <section aria-labelledby="before-title" className="pb-12 pt-24 sm:pb-16 sm:pt-32">
       <div className="wrap">
-        <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
+        <div className="reveal-3d grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
           <h2 id="before-title" className="heading max-w-[16ch] text-[length:clamp(2rem,1.3rem+2.6vw,3.4rem)]">
             Stop copying and pasting between tabs
           </h2>
@@ -100,7 +100,7 @@ export function BeforeAfter() {
 
         <div
           ref={table}
-          className="mt-6 overflow-hidden rounded-[2rem] border border-line bg-surface shadow-[0_50px_100px_-60px_rgb(var(--shadow)/0.55)] md:mt-12"
+          className="reveal-3d lit-edge mt-6 overflow-hidden rounded-[2rem] border border-line bg-surface md:mt-12"
         >
           <div className="grid border-b border-line md:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)]">
             <div className={`flex items-center justify-between gap-3 px-5 py-5 sm:px-7 ${mobileAfter ? "max-md:hidden" : ""}`}>

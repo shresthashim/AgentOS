@@ -59,22 +59,19 @@ export async function drawFace(
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
   const approval = step.kind === "Approval";
-  // Same colours as the page tokens for each theme.
+  // Same colours as the page tokens for each theme. The face itself is clear:
+  // the lit, glossy card body behind it is the background.
   const ink = dark
-    ? { face: "#161d3d", title: "#eef1fb", muted: "#b3bbda", cobalt: "#8ea3ff" }
-    : { face: "#ffffff", title: "#10162f", muted: "#4a5372", cobalt: "#3454bf" };
+    ? { title: "#eef0f6", muted: "#a7adbf", cobalt: "#9fb2ff" }
+    : { title: "#10162f", muted: "#4a5372", cobalt: "#3454bf" };
   const tone =
     state === "waiting"
       ? { accent: dark ? "#f3c56b" : "#c27a0e", tint: dark ? "#3a2b0e" : "#fff4df", label: "Waiting for approval" }
       : state === "approved"
         ? { accent: dark ? "#62d79f" : "#157a4c", tint: dark ? "#0e3122" : "#e3f6ec", label: "Approved" }
         : step.kind === "AI step"
-          ? { accent: ink.cobalt, tint: dark ? "#1e2853" : "#e8edfc", label: step.kind }
-          : { accent: dark ? "#949dc2" : "#5d6582", tint: dark ? "#222b52" : "#f1f3f8", label: step.kind };
-
-  ctx.fillStyle = ink.face;
-  roundRect(ctx, 0, 0, FACE.width, FACE.height, 34);
-  ctx.fill();
+          ? { accent: ink.cobalt, tint: dark ? "#18204a" : "#e8edfc", label: step.kind }
+          : { accent: dark ? "#8b91a5" : "#5d6582", tint: dark ? "#1b1f2c" : "#f1f3f8", label: step.kind };
 
   // Icon tile.
   ctx.fillStyle = tone.tint;

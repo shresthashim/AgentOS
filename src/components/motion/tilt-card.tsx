@@ -22,7 +22,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
     frame.current = requestAnimationFrame(() => {
       el.style.setProperty("--mx", `${x * 100}%`);
       el.style.setProperty("--my", `${y * 100}%`);
-      el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 6}deg)`;
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 10}deg) translateZ(12px)`;
       el.dataset.lit = "true";
     });
   };

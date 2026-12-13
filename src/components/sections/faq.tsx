@@ -31,10 +31,10 @@ export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="border-t border-line bg-surface py-24 sm:py-28">
       <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <h2 id="faq-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
+        <h2 id="faq-title" className="reveal-3d heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
           Questions, answered
         </h2>
-        <div className="divide-y divide-line border-y border-line">
+        <div className="faq-list divide-y divide-line border-y border-line">
           {QUESTIONS.map((item) => (
             <details key={item.q} className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">

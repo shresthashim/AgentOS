@@ -169,7 +169,7 @@ export function Playground() {
   return (
     <section id="try" aria-labelledby="try-title" className="pb-24 pt-8 sm:pb-32 sm:pt-12">
       <div className="wrap">
-        <div className="max-w-[40rem]">
+        <div className="reveal-3d max-w-[40rem]">
           <h2 id="try-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             Build a workflow in ten seconds
           </h2>
@@ -180,7 +180,7 @@ export function Playground() {
         </div>
 
         {/* One builder window: the bar, the choices and the canvas share edges. */}
-        <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-line bg-surface shadow-[0_60px_110px_-70px_rgb(var(--shadow)/0.8)]">
+        <div className="reveal-3d lit-edge mt-12 overflow-hidden rounded-[1.75rem] border border-line bg-surface">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-3.5">
             <div className="flex min-w-0 items-center gap-3">
               <span aria-hidden="true" className="hidden gap-1.5 sm:flex">
@@ -247,9 +247,13 @@ export function Playground() {
 
             {/* Canvas */}
             <div className="relative flex min-h-[32rem] min-w-0 flex-col">
-              <div className="dot-canvas flex flex-1 items-center justify-center px-5 py-10">
+              {/* The canvas is a board seen at an angle; steps lift off it as the run reaches them. */}
+              <div className="dot-canvas flex flex-1 items-center justify-center px-5 py-10 [perspective:1100px]">
                 <LayoutGroup>
-                  <ol className="flex w-full max-w-sm flex-col items-center" aria-label="Workflow steps">
+                  <ol
+                    className="flex w-full max-w-sm flex-col items-center [transform-style:preserve-3d] [transform:rotateX(14deg)]"
+                    aria-label="Workflow steps"
+                  >
                     <AnimatePresence initial={false}>
                       {flow.map((card, i) => {
                         const active = step === i && phase === "running";
@@ -264,7 +268,7 @@ export function Playground() {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={reduced ? undefined : { opacity: 0, scale: 0.9 }}
                             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                            className="flex w-full flex-col items-center"
+                            className="flex w-full flex-col items-center [transform-style:preserve-3d]"
                           >
                             {i > 0 ? (
                               <span aria-hidden="true" className="relative h-8 w-0.5 rounded-full bg-line-strong">
@@ -274,7 +278,10 @@ export function Playground() {
                               </span>
                             ) : null}
                             <div
-                              className={`relative flex w-full items-center gap-3 rounded-2xl border bg-surface px-4 py-3 transition-[border-color,box-shadow] duration-300 ${
+                              style={{
+                                transform: `translateZ(${waiting ? 34 : active ? 40 : passed ? 12 : 0}px)`,
+                              }}
+                              className={`relative flex w-full items-center gap-3 rounded-2xl border bg-surface px-4 py-3 transition-[border-color,box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                 waiting
                                   ? "border-wait shadow-[0_0_0_5px_var(--wait-tint)]"
                                   : active

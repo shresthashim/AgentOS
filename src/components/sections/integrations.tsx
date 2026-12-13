@@ -2,10 +2,28 @@
 
 import { Lock, Zap } from "lucide-react";
 import { AnimatePresence, motion, useInView, } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BrandMark } from "@/components/brand";
 import type { AppSlug } from "@/lib/site";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
+import { useWebGL } from "@/lib/webgl";
+
+/** The flat centre tile: shown while the 3D core loads, and without WebGL. */
+function FlatCore() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute left-1/2 top-1/2 flex size-[23%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-[28%] bg-cobalt text-white shadow-[0_24px_60px_-18px_rgb(52_84_191/0.7)]"
+    >
+      <BrandMark size={34} />
+      <span className="text-[clamp(0.6rem,1.4vw,0.85rem)] font-semibold">AgentOS</span>
+    </div>
+  );
+}
+
+const HubCore = dynamic(() => import("./hub-core"), { ssr: false, loading: () => <FlatCore /> });
 
 const DETAILS: {
   slug: AppSlug;
@@ -116,6 +134,12 @@ export function Integrations() {
   const inView = useInView(hub, { amount: 0.4 });
   const id = useId();
   const app = DETAILS[active]!;
+  const webgl = useWebGL();
+  const { resolvedTheme } = useTheme();
+  const [hovered, setHovered] = useState<number | null>(null);
+  // The flat tiles and wires give way once the 3D hub has drawn its own.
+  const [solid, setSolid] = useState(false);
+  const onSolid = useCallback(() => setSolid(true), []);
 
   // Walk around the hub until the visitor chooses an app.
   useEffect(() => {
@@ -138,9 +162,9 @@ export function Integrations() {
   };
 
   return (
-    <section aria-labelledby="apps-title" className="border-y border-line bg-surface py-24 sm:py-32">
+    <section aria-labelledby="apps-title" className="border-y border-line py-24 sm:py-32">
       <div className="wrap">
-        <div className="mx-auto max-w-[44rem] text-center">
+        <div className="reveal-3d mx-auto max-w-[44rem] text-center">
           <h2 id="apps-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             One place for the tools your team already uses
           </h2>
@@ -154,17 +178,19 @@ export function Integrations() {
           <div ref={hub} className="relative mx-auto aspect-square w-full max-w-[34rem]">
             <div
               aria-hidden="true"
-              className="dot-canvas absolute inset-[5%] rounded-full border border-line [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
+              className={`absolute inset-[5%] rounded-full border border-line transition-opacity duration-700 ${
+                solid ? "" : "bg-[radial-gradient(var(--dots)_1.2px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
+              }`}
             />
-            <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+            <svg aria-hidden="true" viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full ${solid ? "hidden" : ""}`}>
               <circle cx="50" cy="50" r="38" className="fill-none stroke-line" strokeWidth="0.3" strokeDasharray="0.8 1.6" />
-              {RING.map((tile, i) => {
+              {solid ? null : RING.map((tile, i) => {
                 const on = i === active;
                 return (
                   <g key={tile.slug}>
                     <line
-                      x1="50"
-                      y1="50"
+                      x1={50 + (tile.x - 50) * 0.34}
+                      y1={50 + (tile.y - 50) * 0.34}
                       x2={tile.x}
                       y2={tile.y}
                       className={on ? "stroke-cobalt" : "stroke-line-strong"}
@@ -173,8 +199,8 @@ export function Integrations() {
                     />
                     {on ? (
                       <line
-                        x1="50"
-                        y1="50"
+                        x1={50 + (tile.x - 50) * 0.34}
+                        y1={50 + (tile.y - 50) * 0.34}
                         x2={tile.x}
                         y2={tile.y}
                         pathLength={100}
@@ -187,13 +213,19 @@ export function Integrations() {
                 );
               })}
             </svg>
-            <div
-              aria-hidden="true"
-              className="absolute left-1/2 top-1/2 flex size-[23%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-[28%] bg-cobalt text-white shadow-[0_24px_60px_-18px_rgb(52_84_191/0.7)]"
-            >
-              <BrandMark size={34} />
-              <span className="text-[clamp(0.6rem,1.4vw,0.85rem)] font-semibold">AgentOS</span>
-            </div>
+            {webgl ? (
+              <HubCore
+                className="pointer-events-none absolute inset-0"
+                tiles={RING}
+                active={active}
+                hovered={hovered}
+                dark={resolvedTheme === "dark"}
+                reduced={reduced}
+                onReady={onSolid}
+              />
+            ) : (
+              <FlatCore />
+            )}
             <div role="tablist" aria-label="Connected apps" onKeyDown={onKey}>
               {RING.map((tile, i) => {
                 const on = i === active;
@@ -207,20 +239,34 @@ export function Integrations() {
                     aria-controls={`${id}-panel`}
                     tabIndex={on ? 0 : -1}
                     onClick={() => choose(i)}
-                    className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl"
+                    onPointerEnter={() => setHovered(i)}
+                    onPointerLeave={() => setHovered((h) => (h === i ? null : h))}
+                    onFocus={() => setHovered(i)}
+                    onBlur={() => setHovered((h) => (h === i ? null : h))}
+                    className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-2xl"
                     style={{ left: `${tile.x}%`, top: `${tile.y}%` }}
                   >
                     <span
-                      className={`flex size-[clamp(2.9rem,8.5vw,4rem)] items-center justify-center rounded-2xl border bg-surface transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 ${
-                        on
-                          ? "scale-110 border-cobalt shadow-[0_0_0_5px_var(--cobalt-tint),0_18px_36px_-16px_rgb(52_84_191/0.6)]"
-                          : "border-line shadow-[0_12px_30px_-16px_rgb(var(--shadow)/0.45)]"
+                      className={`flex size-[clamp(2.9rem,8.5vw,4rem)] items-center justify-center rounded-2xl ${
+                        solid
+                          ? ""
+                          : `border bg-surface transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 ${
+                              on
+                                ? "scale-110 border-cobalt shadow-[0_0_0_5px_var(--cobalt-tint),0_18px_36px_-16px_rgb(52_84_191/0.6)]"
+                                : "border-line shadow-[0_12px_30px_-16px_rgb(var(--shadow)/0.45)]"
+                            }`
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/apps/${tile.slug}.svg`} alt="" width={28} height={28} className="size-[44%]" />
+                      <img
+                        src={`/apps/${tile.slug}.svg`}
+                        alt=""
+                        width={28}
+                        height={28}
+                        className={`size-[44%] ${solid ? "opacity-0" : ""}`}
+                      />
                     </span>
-                    <span className={`whitespace-nowrap text-xs font-semibold transition-[margin] duration-300 ${on ? "mt-1.5 text-ink" : "text-ink-muted"}`}>
+                    <span className={`absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-xs font-semibold transition-[margin] duration-300 ${on ? (solid ? "mt-3.5 text-ink" : "mt-3 text-ink") : "mt-1.5 text-ink-muted"}`}>
                       {tile.name}
                     </span>
                   </button>
@@ -233,15 +279,20 @@ export function Integrations() {
             id={`${id}-panel`}
             role="tabpanel"
             aria-labelledby={`${id}-tab-${active}`}
-            className="relative overflow-hidden rounded-[2rem] border border-line bg-surface shadow-[0_50px_100px_-60px_rgb(var(--shadow)/0.7)]"
+            className="[perspective:1400px]"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={app.slug}
-                initial={reduced ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={reduced ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                initial={reduced ? false : { opacity: 0, rotateY: -22, x: 24, z: -60 }}
+                animate={{ opacity: 1, rotateY: 0, x: 0, z: 0 }}
+                exit={
+                  reduced
+                    ? undefined
+                    : { opacity: 0, rotateY: 18, x: -18, z: -60, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
+                }
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="lit-edge relative overflow-hidden rounded-[2rem] border border-line bg-surface"
               >
                 {/* Header washed in the app's own colour. */}
                 <div

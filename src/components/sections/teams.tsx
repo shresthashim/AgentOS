@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { AnimatePresence, motion, } from "motion/react";
 import Image from "next/image";
 import { useId, useState } from "react";
+import { TiltCard } from "@/components/motion/tilt-card";
 import { APP_URL } from "@/lib/site";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
 
@@ -78,7 +79,7 @@ export function Teams() {
   return (
     <section id="teams" aria-labelledby="teams-title" className="border-t border-line bg-surface py-24 sm:py-32">
       <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="reveal-3d flex flex-wrap items-end justify-between gap-6">
           <h2 id="teams-title" className="heading max-w-[18ch] text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             Built for the way your team works
           </h2>
@@ -111,19 +112,46 @@ export function Teams() {
           aria-labelledby={`${id}-tab-${active}`}
           className="mt-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16"
         >
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-canvas">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={team.photo}
-                initial={reduced ? false : { opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={reduced ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
-              >
-                <Image src={team.photo} alt={team.alt} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" />
-              </motion.div>
-            </AnimatePresence>
+          {/* The teams' photos as a deck in depth: the chosen one comes to the front. */}
+          <div className="pb-[6%] pr-[8%] pt-[2%]">
+            <TiltCard>
+              <div className="relative aspect-[4/3] [transform-style:preserve-3d]">
+                {TEAMS.map((t, i) => {
+                  const depth = (i - active + TEAMS.length) % TEAMS.length;
+                  const front = depth === 0;
+                  return (
+                    <motion.div
+                      key={t.photo}
+                      aria-hidden={!front}
+                      initial={false}
+                      animate={
+                        reduced
+                          ? { opacity: front ? 1 : 0 }
+                          : {
+                              x: `${depth * 4.5}%`,
+                              y: `${depth * -3.5}%`,
+                              z: depth * -150,
+                              rotateY: depth * -7,
+                              opacity: front ? 1 : Math.max(0, 0.7 - depth * 0.18),
+                            }
+                      }
+                      transition={{ type: "spring", stiffness: 140, damping: 22 }}
+                      className="absolute inset-0 overflow-hidden rounded-[2rem] border border-line bg-canvas shadow-[0_40px_80px_-40px_rgb(0_0_0/0.7)]"
+                      style={{ zIndex: TEAMS.length - depth }}
+                    >
+                      <Image
+                        src={t.photo}
+                        alt={front ? t.alt : ""}
+                        fill
+                        sizes="(min-width: 1024px) 56vw, 100vw"
+                        className="object-cover"
+                      />
+                      {front ? null : <span aria-hidden="true" className="absolute inset-0 bg-canvas/45" />}
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </TiltCard>
           </div>
 
           <div>

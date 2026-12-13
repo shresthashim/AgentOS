@@ -3,9 +3,10 @@
 import { useInView, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { StepIconView } from "@/components/step-icon";
 import { HERO_FLOWS, APP_URL } from "@/lib/site";
+import { useWebGL } from "@/lib/webgl";
 
 const FlowScene = dynamic(() => import("./flow-scene"), {
   ssr: false,
@@ -33,24 +34,10 @@ function FlowPoster() {
   );
 }
 
-let webglSupport: boolean | undefined;
-function detectWebGL() {
-  if (webglSupport === undefined) {
-    try {
-      const canvas = document.createElement("canvas");
-      webglSupport = Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-    } catch {
-      webglSupport = false;
-    }
-  }
-  return webglSupport;
-}
-const noSubscribe = () => () => {};
-
 export function Hero() {
   const reduced = useReducedMotion() ?? false;
   const { resolvedTheme } = useTheme();
-  const webgl = useSyncExternalStore(noSubscribe, detectWebGL, () => null);
+  const webgl = useWebGL();
   const stage = useRef<HTMLDivElement>(null);
   const visible = useInView(stage, { amount: 0.25 });
   const [index, setIndex] = useState(0);
@@ -80,6 +67,11 @@ export function Hero() {
 
   return (
     <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 sm:pt-32">
+      {/* Light falling on the stage from above; the 3D scene sits under it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] bg-[radial-gradient(55%_55%_at_50%_0%,rgb(74_103_226/0.16),transparent_70%)] dark:bg-[radial-gradient(55%_55%_at_50%_0%,rgb(74_103_226/0.2),transparent_70%)]"
+      />
       <div className="wrap grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <h1
           id="hero-title"
@@ -108,10 +100,11 @@ export function Hero() {
         <div
           ref={stage}
           aria-hidden="true"
-          className="relative mx-auto h-[560px] w-full max-w-[110rem] sm:h-[clamp(300px,38vw,450px)]"
+          className="relative mx-auto h-[600px] w-full max-w-[120rem] sm:h-[clamp(340px,42vw,540px)]"
         >
           {webgl ? (
             <FlowScene
+              className="absolute inset-0"
               active={visible}
               steps={flow.steps}
               flowKey={flow.id}
@@ -131,7 +124,7 @@ export function Hero() {
             role="tablist"
             aria-labelledby={`${tabsId}-label`}
             onKeyDown={onKey}
-            className="flex max-w-full flex-wrap justify-center gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-[0_10px_30px_-18px_rgb(var(--shadow)/0.35)]"
+            className="glass lit-edge flex max-w-full flex-wrap justify-center gap-1 rounded-2xl border border-line p-1.5"
           >
             {HERO_FLOWS.map((item, i) => (
               <button
@@ -144,7 +137,7 @@ export function Hero() {
                 tabIndex={i === index ? 0 : -1}
                 onClick={() => choose(i)}
                 className={`flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[15px] font-medium transition-colors ${
-                  i === index ? "bg-cobalt-tint text-ink" : "text-ink-muted hover:bg-canvas hover:text-ink"
+                  i === index ? "bg-cobalt-tint text-ink shadow-[inset_0_0_0_1px_rgb(74_103_226/0.35)]" : "text-ink-muted hover:bg-surface hover:text-ink"
                 }`}
               >
                 <StepIconView icon={item.steps.find((s) => s.kind === "Action")?.icon ?? "inbox"} size={16} />
