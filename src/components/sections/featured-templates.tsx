@@ -66,7 +66,7 @@ export function FeaturedTemplates() {
     <section id="templates" aria-labelledby="templates-title" className="py-24 sm:py-32">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-[40rem]">
+          <div className="reveal-3d max-w-[40rem]">
             <h2 id="templates-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
               Start with a workflow that already works
             </h2>
@@ -82,14 +82,14 @@ export function FeaturedTemplates() {
 
         <ul className="mt-12 grid gap-5 md:grid-cols-2">
           {FEATURED.map((t) => (
-            <li key={t.name}>
+            <li key={t.name} className="reveal-3d">
               <TiltCard>
               <a
                 href={APP_URL}
-                className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br ${t.tone} to-surface to-60% p-7 transition-[border-color,box-shadow,transform] duration-300 hover:border-line-strong hover:shadow-[0_30px_60px_-36px_rgb(var(--shadow)/0.5)] sm:p-8`}
+                className={`group relative flex h-full flex-col rounded-[1.75rem] border border-line bg-gradient-to-br ${t.tone} to-surface to-60% p-7 transition-[border-color,box-shadow] duration-300 [transform-style:preserve-3d] hover:border-line-strong hover:shadow-[0_30px_60px_-36px_rgb(var(--shadow)/0.5)] sm:p-8`}
               >
                 {/* The workflow at a glance; a pulse runs along it on hover. */}
-                <span aria-hidden="true" className="relative flex items-start justify-between">
+                <span aria-hidden="true" className="relative flex items-start justify-between [transform:translateZ(40px)]">
                   <span className="absolute left-6 right-6 top-6 h-px bg-line-strong" />
                   <span className="absolute left-6 top-6 h-px w-0 bg-cobalt transition-[width] duration-700 ease-out group-hover:w-[calc(100%-3rem)]" />
                   {t.steps.map((s) => (
@@ -102,7 +102,7 @@ export function FeaturedTemplates() {
                   ))}
                 </span>
                 <span className="mt-8 text-sm font-semibold text-cobalt-ink">{t.name}</span>
-                <span className="heading mt-2 text-[length:clamp(1.35rem,1.1rem+0.8vw,1.75rem)]">{t.outcome}</span>
+                <span className="heading mt-2 text-[length:clamp(1.35rem,1.1rem+0.8vw,1.75rem)] [transform:translateZ(24px)]">{t.outcome}</span>
                 <span className="mt-3 flex-1 text-[15px] text-ink-muted">{t.detail}</span>
                 <span className="mt-7 inline-flex items-center gap-1.5 text-[15px] font-semibold">
                   Use this template

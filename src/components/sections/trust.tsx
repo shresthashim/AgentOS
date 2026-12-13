@@ -2,8 +2,13 @@
 
 import { Check, History, KeyRound, Lock, RotateCcw, ShieldCheck, Timer, Users } from "lucide-react";
 import { motion, useInView, } from "motion/react";
+import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
 import { useRef, type ReactNode } from "react";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
+import { useWebGL } from "@/lib/webgl";
+
+const ApprovalGate = dynamic(() => import("./approval-gate"), { ssr: false });
 
 const RUN = [
   { time: "9:00:00", text: "Started on schedule" },
@@ -13,17 +18,27 @@ const RUN = [
   { time: "9:04:32", text: "Email sent to sales-team", done: true },
 ];
 
-function Tile({ icon: Icon, title, text, className, children }: {
+function Tile({ icon: Icon, title, text, className, open, children }: {
   icon: typeof History;
   title: string;
   text: string;
   className?: string;
+  /** Leave the picture area clear, so a 3D scene behind the page shows through. */
+  open?: boolean;
   children: ReactNode;
 }) {
   return (
-    <article className={`flex flex-col overflow-hidden rounded-[1.75rem] border border-line bg-surface ${className ?? ""}`}>
-      <div className="dot-canvas flex flex-1 items-center justify-center border-b border-line p-6">{children}</div>
-      <div className="p-6">
+    <article
+      className={`lit-edge flex flex-col overflow-hidden rounded-[1.75rem] border border-line ${open ? "" : "reveal-3d bg-surface"} ${className ?? ""}`}
+    >
+      <div
+        className={`flex flex-1 items-center justify-center border-b border-line p-6 ${
+          open ? "bg-[radial-gradient(var(--dots)_1.2px,transparent_1.2px)] [background-size:22px_22px]" : "dot-canvas"
+        }`}
+      >
+        {children}
+      </div>
+      <div className="bg-surface p-6">
         <Icon size={20} className="text-cobalt-ink" aria-hidden="true" />
         <h3 className="heading mt-3 text-xl">{title}</h3>
         <p className="mt-1.5 text-[15px] text-ink-muted">{text}</p>
@@ -37,13 +52,15 @@ export function Trust() {
   const grid = useRef<HTMLDivElement>(null);
   const seen = useInView(grid, { once: true, amount: 0.25 });
   const reduced = useReducedMotionSafe();
+  const webgl = useWebGL();
+  const { resolvedTheme } = useTheme();
   const show = (i: number) =>
     reduced ? {} : { initial: { opacity: 0, x: -8 }, animate: seen ? { opacity: 1, x: 0 } : {}, transition: { delay: 0.2 + i * 0.25 } };
 
   return (
     <section aria-labelledby="trust-title" className="py-24 sm:py-32">
       <div className="wrap">
-        <div className="max-w-[42rem]">
+        <div className="reveal-3d max-w-[42rem]">
           <h2 id="trust-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             Safe to leave running
           </h2>
@@ -58,8 +75,10 @@ export function Trust() {
             icon={ShieldCheck}
             title="Review outgoing actions"
             text="Sending a message or changing a connected app waits for a workspace Owner. Unanswered requests expire."
-            className="lg:col-span-3"
+            className="md:col-span-2 lg:col-span-6"
+            open={Boolean(webgl)}
           >
+            <div className="grid w-full items-center gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
             <ul className="w-full max-w-sm space-y-2.5">
               {[
                 { text: "Email to maria@harbourcafe…", state: "done" },
@@ -83,6 +102,14 @@ export function Trust() {
                 </motion.li>
               ))}
             </ul>
+            {webgl ? (
+              <ApprovalGate
+                className="pointer-events-none h-[280px] w-full sm:h-[360px]"
+                dark={resolvedTheme === "dark"}
+                reduced={reduced}
+              />
+            ) : null}
+            </div>
           </Tile>
 
           <Tile
@@ -99,6 +126,22 @@ export function Trust() {
                 </motion.li>
               ))}
             </ol>
+          </Tile>
+
+          <Tile
+            icon={KeyRound}
+            title="Access you choose, kept encrypted"
+            text="Each connection only reaches the inboxes, sheets, calendars and channels you allow, and credentials are stored encrypted."
+            className="lg:col-span-3"
+          >
+            <ul className="flex max-w-3xl flex-wrap justify-center gap-2.5">
+              {["Send from sales-team@", "Weekly sales sheet", "#sales-updates", "Team calendar", "Product roadmap page"].map((item) => (
+                <li key={item} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium">
+                  <Lock size={14} className="text-ink-faint" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </Tile>
 
           <Tile icon={Timer} title="On your schedule" text="Daily, weekly, on chosen days, or when something changes." className="lg:col-span-2">
@@ -156,21 +199,6 @@ export function Trust() {
             </ul>
           </Tile>
 
-          <Tile
-            icon={KeyRound}
-            title="Access you choose, kept encrypted"
-            text="Each connection only reaches the inboxes, sheets, calendars and channels you allow, and credentials are stored encrypted."
-            className="md:col-span-2 lg:col-span-6"
-          >
-            <ul className="flex max-w-3xl flex-wrap justify-center gap-2.5">
-              {["Send from sales-team@", "Weekly sales sheet", "#sales-updates", "Team calendar", "Product roadmap page"].map((item) => (
-                <li key={item} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium">
-                  <Lock size={14} className="text-ink-faint" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </Tile>
         </div>
       </div>
     </section>

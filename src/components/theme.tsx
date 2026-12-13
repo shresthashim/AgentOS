@@ -5,10 +5,10 @@ import { ThemeProvider as NextThemes, useTheme } from "next-themes";
 import { useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
-/** Light and dark themes; follows the system setting until the visitor chooses. */
+/** Dark by default; the toggle switches to light and the choice is remembered. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
-    <NextThemes attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <NextThemes attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
       {children}
     </NextThemes>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, History, ShieldCheck, Workflow } from "lucide-react";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion-safe";
@@ -56,9 +56,34 @@ export function ProductTour() {
   const reduced = useReducedMotionSafe();
   const frame = useRef<HTMLDivElement>(null);
   const id = useId();
-  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "start 0.25"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 16, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [reduced ? 1 : 0.92, 1]);
+  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "start 0.2"] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 28, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [reduced ? 1 : 0.86, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 60, 0]);
+  // The screen also turns toward the pointer, with a glare that follows it.
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const spring = { stiffness: 120, damping: 20, mass: 0.6 };
+  const sx = useSpring(px, spring);
+  const sy = useSpring(py, spring);
+  const yaw = useTransform(sx, [0, 1], [-5, 5]);
+  const pitch = useTransform([rotateX, sy], ([scroll, pointer]: number[]) => scroll! + (0.5 - pointer!) * 6);
+  const glareX = useTransform(sx, (v) => `${v * 100}%`);
+  const glareY = useTransform(sy, (v) => `${v * 100}%`);
+  const glare = useMotionTemplate`radial-gradient(640px circle at ${glareX} ${glareY}, rgb(255 255 255 / 0.09), transparent 55%)`;
+  const [hover, setHover] = useState(false);
+  const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (reduced || event.pointerType === "touch") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    px.set((event.clientX - box.left) / box.width);
+    py.set((event.clientY - box.top) / box.height);
+    setHover(true);
+  };
+  const onLeave = () => {
+    px.set(0.5);
+    py.set(0.5);
+    setHover(false);
+  };
   const tab = TABS[active]!;
 
   const onKey = (event: React.KeyboardEvent) => {
@@ -73,7 +98,7 @@ export function ProductTour() {
   return (
     <section id="tour" aria-labelledby="tour-title" className="overflow-hidden bg-surface py-16 sm:py-24">
       <div className="wrap">
-        <div className="mx-auto max-w-[44rem] text-center">
+        <div className="reveal-3d mx-auto max-w-[44rem] text-center">
           <h2 id="tour-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             A look inside AgentOS
           </h2>
@@ -116,12 +141,22 @@ export function ProductTour() {
         </div>
 
         <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} className="mt-8 sm:mt-10">
-          <div className="[perspective:1600px]">
+          <div className="relative [perspective:1400px]" onPointerMove={onMove} onPointerLeave={onLeave}>
+            {/* A pool of light on the floor under the screen. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-[8%] -bottom-16 h-40 rounded-[50%] bg-[radial-gradient(closest-side,rgb(74_103_226/0.22),transparent)] blur-2xl"
+            />
             <motion.div
               ref={frame}
-              style={{ rotateX, scale, transformOrigin: "50% 100%" }}
-              className="mx-auto max-w-6xl overflow-hidden rounded-[1.25rem] border border-line bg-canvas shadow-sm"
+              style={{ rotateX: pitch, rotateY: yaw, scale, y, transformOrigin: "50% 100%" }}
+              className="lit-edge relative mx-auto max-w-6xl overflow-hidden rounded-[1.25rem] border border-line bg-canvas"
             >
+              <motion.span
+                aria-hidden="true"
+                style={{ background: glare }}
+                className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 ${hover ? "opacity-100" : "opacity-0"}`}
+              />
               {/* Browser chrome */}
               <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
                 <span aria-hidden="true" className="flex gap-1.5">

@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarClock, Check, FileSpreadsheet, Inbox, MousePointerClick, Plus } from "lucide-react";
-import { AnimatePresence, motion, } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StepIconView } from "@/components/step-icon";
 import { APP_URL } from "@/lib/site";
@@ -149,7 +149,7 @@ const STEPS: { title: string; text: string; visual: () => ReactNode }[] = [
 
 function BuilderWindow({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div className="overflow-hidden rounded-[1.75rem] border border-line bg-surface shadow-[0_50px_100px_-50px_rgb(var(--shadow)/0.6)]">
+    <div className="lit-edge overflow-hidden rounded-[1.75rem] border border-line bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
         <p className="text-sm font-semibold">Weekly sales report</p>
         <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted">{label}</span>
@@ -164,6 +164,11 @@ export function HowItWorks() {
   const [active, setActive] = useState(0);
   const reduced = useReducedMotionSafe();
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
+  const section = useRef<HTMLElement>(null);
+  // The window turns slowly as the section scrolls past, so it always reads as an object in space.
+  const { scrollYProgress } = useScroll({ target: section, offset: ["start end", "end start"] });
+  const yaw = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-14, 10]);
+  const pitch = useTransform(scrollYProgress, [0, 0.5, 1], reduced ? [0, 0, 0] : [10, 2, -6]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -179,9 +184,9 @@ export function HowItWorks() {
   }, []);
 
   return (
-    <section id="how" aria-labelledby="how-title" className="border-t border-line bg-surface py-24 sm:py-28">
+    <section ref={section} id="how" aria-labelledby="how-title" className="border-t border-line bg-surface py-24 sm:py-28">
       <div className="wrap">
-        <div className="max-w-[40rem]">
+        <div className="reveal-3d max-w-[40rem]">
           <h2 id="how-title" className="heading text-[length:clamp(2rem,1.3rem+2.4vw,3.1rem)]">
             From idea to running workflow in three steps
           </h2>
@@ -224,21 +229,27 @@ export function HowItWorks() {
             ))}
           </ol>
           <div className="hidden lg:block">
-            <div className="sticky top-[max(6rem,calc(50vh-17rem))]">
-              <BuilderWindow label={`Step ${active + 1} of 3`}>
-                <AnimatePresence mode="wait">
+            <div className="sticky top-[max(6rem,calc(50vh-17rem))] [perspective:1600px]">
+              <motion.div style={{ rotateY: yaw, rotateX: pitch }} className="[transform-style:preserve-3d]">
+                {/* Each step swings in like the next card in a deck. */}
+                <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={active}
-                    initial={reduced ? false : { opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduced ? undefined : { opacity: 0, y: -16 }}
-                    transition={{ duration: 0.3 }}
-                    className="flex w-full justify-center"
+                    initial={reduced ? false : { opacity: 0, rotateY: -48, x: 60, z: -120 }}
+                    animate={{ opacity: 1, rotateY: 0, x: 0, z: 0 }}
+                    exit={
+                      reduced
+                        ? undefined
+                        : { opacity: 0, rotateY: 48, x: -60, z: -120, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }
+                    }
+                    transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {STEPS[active]!.visual()}
+                    <BuilderWindow label={`Step ${active + 1} of 3`}>
+                      <div className="flex w-full justify-center">{STEPS[active]!.visual()}</div>
+                    </BuilderWindow>
                   </motion.div>
                 </AnimatePresence>
-              </BuilderWindow>
+              </motion.div>
             </div>
           </div>
         </div>
