@@ -95,8 +95,7 @@ export function Cta() {
               Put your weekly busywork on autopilot
             </h2>
             <p className="lede mx-auto mt-5 max-w-[42ch] text-ink-muted">
-              Start from a template, connect one app and run it on your own
-              data.
+              Start from a template and run it on your own data.
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <a href={APP_URL} className="btn btn-primary">

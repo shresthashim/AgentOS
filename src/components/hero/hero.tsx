@@ -81,9 +81,7 @@ export function Hero() {
         </h1>
         <div className="max-w-[34rem] lg:pb-2">
           <p className="lede text-ink-muted">
-            Turn a sales sheet into a weekly report or a new lead into a
-            ready-to-send follow-up. Build the workflow once and AgentOS runs
-            it on a schedule or when new data arrives.
+            Build a workflow once. AgentOS runs it on schedule and asks before anything goes out.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={APP_URL} className="btn btn-primary">

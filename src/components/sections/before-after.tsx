@@ -72,9 +72,7 @@ export function BeforeAfter() {
             Stop copying and pasting between tabs
           </h2>
           <p className="lede max-w-[42ch] text-ink-muted">
-            Most weekly jobs are just moving information from one app to
-            another. Here is the Monday sales report, step by step, before and
-            after.
+            The Monday sales report, before and after.
           </p>
         </div>
 
@@ -106,7 +104,7 @@ export function BeforeAfter() {
             <div className={`flex items-center justify-between gap-3 px-5 py-5 sm:px-7 ${mobileAfter ? "max-md:hidden" : ""}`}>
               <p className="font-semibold">By hand, every Monday</p>
               <p className="text-sm text-ink-muted">
-                <span className="font-display text-2xl font-bold tabular-nums text-wait-ink">7</span> steps need you
+                <span className="font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums text-wait-ink">7</span> steps need you
               </p>
             </div>
             <div className="hidden md:block" />
@@ -171,6 +169,6 @@ function CountDown({ from, to, run, instant }: { from: number; to: number; run: 
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, [run, instant, from, to]);
   return (
-    <span className="inline-block min-w-[1ch] font-display text-2xl font-bold tabular-nums text-done-ink">{value}</span>
+    <span className="inline-block min-w-[1ch] font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums text-done-ink">{value}</span>
   );
 }

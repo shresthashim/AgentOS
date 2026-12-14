@@ -105,7 +105,7 @@ function Rig({ span, tall, vertical, reduced }: { span: number; tall: number; ve
       distance * (height + e.y * 0.025 + e.scroll * 0.16),
       distance * (1 - e.scroll * 0.1),
     );
-    look.set(e.x * distance * 0.02, vertical ? 0 : -0.75 - e.scroll * 0.6, 0);
+    look.set(e.x * distance * 0.02, vertical ? 0 : 0.3 - e.scroll * 0.6, 0);
     camera.lookAt(look);
     if (fog instanceof THREE.Fog) {
       fog.near = distance * 0.9;
