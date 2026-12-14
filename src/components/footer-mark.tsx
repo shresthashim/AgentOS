@@ -18,7 +18,7 @@ function FlatMark() {
             y="168"
             textLength="1000"
             lengthAdjust="spacingAndGlyphs"
-            className="fill-current font-display font-bold"
+            className="fill-current font-display font-semibold"
             style={{ fontSize: 214, letterSpacing: "-0.06em" }}
           >
             AgentOS

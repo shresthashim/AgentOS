@@ -98,6 +98,7 @@
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), var(--font-body), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -140,23 +141,33 @@
 }
 
 @layer components {
+  /* Geist at a semibold weight, set tight: large type reads as crafted, not shouted. */
   .display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 0.98;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.96;
     text-wrap: balance;
   }
   .heading {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
     text-wrap: balance;
+  }
+  /* Small technical labels: counters, step numbers, column titles. */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
   }
   .lede {
     font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
     line-height: 1.5;
+    letter-spacing: -0.01em;
     text-wrap: pretty;
   }
   .wrap {
@@ -503,8 +514,8 @@ html.splash-out .splash-stage {
   padding-bottom: 0.1em;
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.05em;
   color: var(--ink);
 }
 .splash-name span {
@@ -815,8 +826,8 @@ html.splash-on .splash {
   margin-bottom: 1rem;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.25;
   color: var(--ink);
 }

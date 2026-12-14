@@ -137,17 +137,17 @@ function Approve() {
 const STEPS: { title: string; text: string; visual: () => ReactNode }[] = [
   {
     title: "Choose what starts it",
-    text: "Run on a schedule, when a spreadsheet changes, when another app sends something in, or whenever you press Run.",
+    text: "A schedule, a sheet change, another app, or a button.",
     visual: () => <Trigger />,
   },
   {
     title: "Add the steps",
-    text: "Pick actions from your apps and built-in tools. Each step can use whatever earlier steps found, with no code and no copying.",
+    text: "Pick actions from your apps. No code, no copying.",
     visual: () => <Steps />,
   },
   {
     title: "Test it, approve it, turn it on",
-    text: "Watch every step with sample data first. Emails, posts and changes wait for someone on your team to approve them, every time.",
+    text: "Try it on sample data. Anything that goes out waits for approval.",
     visual: () => <Approve />,
   },
 ];
@@ -157,7 +157,7 @@ function BuilderWindow({ children, label }: { children: ReactNode; label: string
     <div className="lit-edge overflow-hidden rounded-[1.75rem] border border-line bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
         <p className="text-sm font-semibold">Weekly sales report</p>
-        <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted">{label}</span>
+        <span className="label-mono rounded-full bg-canvas px-2.5 py-1 text-xs text-ink-muted">{label}</span>
       </div>
       <div className="dot-canvas flex min-h-[26rem] items-center justify-center p-8">{children}</div>
     </div>
@@ -194,7 +194,7 @@ function BuilderStage({ active, approved, dark, reduced }: { active: number; app
         <div className="lit-edge relative overflow-hidden rounded-[1.75rem] border border-line">
           <div className="relative z-[1] flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5">
             <p className="text-sm font-semibold">Weekly sales report</p>
-            <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted">Step {active + 1} of 3</span>
+            <span className="label-mono rounded-full bg-canvas px-2.5 py-1 text-xs text-ink-muted">Step {active + 1} of 3</span>
           </div>
           <div className="relative h-[30rem]">
             <HowScene className="pointer-events-none absolute inset-0" active={active} approved={approved} dark={dark} reduced={reduced} />
@@ -262,8 +262,7 @@ export function HowItWorks() {
             From idea to running workflow in three steps
           </h2>
           <p className="lede mt-4 text-ink-muted">
-            Start from a template or a blank canvas, and change it whenever
-            your process changes.
+            Start from a template or a blank canvas.
           </p>
         </div>
 
@@ -279,7 +278,7 @@ export function HowItWorks() {
                   className="flex flex-col justify-center py-6 lg:min-h-[70vh] lg:py-0"
                 >
                   <span
-                    className={`flex size-10 items-center justify-center rounded-full border-2 border-cobalt font-display text-lg font-bold transition-colors duration-300 ${
+                    className={`flex size-10 items-center justify-center rounded-full border-2 border-cobalt font-mono text-[15px] font-medium transition-colors duration-300 ${
                       active === i ? "bg-cobalt text-white" : "text-cobalt-ink"
                     }`}
                   >

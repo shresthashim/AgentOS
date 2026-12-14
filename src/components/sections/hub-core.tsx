@@ -65,12 +65,10 @@ function Hub({ tiles, active, hovered, dark, reduced, onReady }: Props) {
 
   const glow = useRadial(`rgba(${dark ? SCENE.dark.glow : SCENE.light.glow},0.9)`, "rgba(0,0,0,0)");
   const shadow = useRadial(dark ? "rgba(0,0,0,0.7)" : "rgba(16,22,47,0.28)", "rgba(0,0,0,0)");
-  const ring = useMemo(() => new THREE.TorusGeometry(2.05, 0.012, 8, 160), []);
   // The ring the apps sit on, as in the flat version: 38% of the hub from its centre.
   const track = useMemo(() => new THREE.TorusGeometry(SPAN * 0.38, 0.008, 6, 200), []);
 
   const core = useRef<THREE.Group>(null);
-  const orbit = useRef<THREE.Group>(null);
   const spark = useRef<THREE.Group>(null);
   const tileRefs = useRef<(THREE.Group | null)[]>([]);
   const bodies = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
@@ -94,7 +92,6 @@ function Hub({ tiles, active, hovered, dark, reduced, onReady }: Props) {
       core.current.rotation.x += (tx - core.current.rotation.x) * k;
       core.current.position.y = reduced ? 0 : Math.sin(now * 1.1) * 0.06;
     }
-    if (orbit.current && !reduced) orbit.current.rotation.z += dt * 0.35;
 
     tileRefs.current.forEach((tile, i) => {
       if (!tile) return;
@@ -168,17 +165,6 @@ function Hub({ tiles, active, hovered, dark, reduced, onReady }: Props) {
         </mesh>
       ))}
 
-      <group rotation-x={1.15}>
-        <group ref={orbit}>
-          <mesh geometry={ring}>
-            <meshBasicMaterial color={dark ? "#3a4566" : "#b6bfd8"} transparent opacity={0.9} toneMapped={false} />
-          </mesh>
-          <mesh position={[2.05, 0, 0]}>
-            <sphereGeometry args={[0.07, 16, 16]} />
-            <meshBasicMaterial color={dark ? "#a9baff" : "#3454bf"} toneMapped={false} />
-          </mesh>
-        </group>
-      </group>
       <group ref={core}>
         <BrandTile size={2} dark={dark} />
       </group>

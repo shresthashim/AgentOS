@@ -169,8 +169,7 @@ export function Integrations() {
             One place for the tools your team already uses
           </h2>
           <p className="lede mx-auto mt-5 max-w-[46ch] text-ink-muted">
-            Connect an account once and choose exactly what AgentOS may reach.
-            Pick an app to see what it can do there.
+            Connect once, and choose exactly what AgentOS can reach.
           </p>
         </div>
 
@@ -178,8 +177,8 @@ export function Integrations() {
           <div ref={hub} className="relative mx-auto aspect-square w-full max-w-[34rem]">
             <div
               aria-hidden="true"
-              className={`absolute inset-[5%] rounded-full border border-line transition-opacity duration-700 ${
-                solid ? "" : "bg-[radial-gradient(var(--dots)_1.2px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
+              className={`absolute inset-[5%] rounded-full transition-opacity duration-700 ${
+                solid ? "" : "border border-line bg-[radial-gradient(var(--dots)_1.2px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
               }`}
             />
             <svg aria-hidden="true" viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full ${solid ? "hidden" : ""}`}>

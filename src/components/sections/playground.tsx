@@ -174,8 +174,7 @@ export function Playground() {
             Build a workflow in ten seconds
           </h2>
           <p className="lede mt-4 text-ink-muted">
-            Pick what starts it and what it should do. AgentOS lines up the
-            steps, and adds an approval before anything leaves.
+            Pick a trigger and an action. AgentOS adds the approval.
           </p>
         </div>
 
@@ -189,7 +188,7 @@ export function Playground() {
                 <span className="size-2.5 rounded-full bg-line-strong" />
               </span>
               <p className="truncate text-sm font-semibold">New workflow</p>
-              <span className="hidden rounded-full bg-canvas px-2.5 py-0.5 text-xs font-medium tabular-nums text-ink-muted sm:inline">
+              <span className="hidden rounded-full bg-canvas px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-ink-muted sm:inline">
                 {flow.length} steps{approvalIndex >= 0 ? " · 1 approval" : ""}
               </span>
             </div>

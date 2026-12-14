@@ -103,8 +103,7 @@ export function ProductTour() {
             A look inside AgentOS
           </h2>
           <p className="lede mx-auto mt-4 max-w-[46ch] text-ink-muted">
-            Build a workflow, approve what it prepares, and see every step it
-            took. These are real screens from the app.
+            Real screens from the app.
           </p>
           <div
             role="tablist"
